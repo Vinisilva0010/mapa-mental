@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Mental - Modelagem de Banco de Dados</title>
+    <style>
+        /* Estilo Base - Dark Punk Zanvexis Style */
+        body {
+            background: radial-gradient(ellipse at center, #1e1e2e 0%, #121212 100%);
+            color: #e0e0e0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column; /* Empilha o título e o mapa verticalmente */
+            align-items: center; /* Centraliza tudo horizontalmente */
+            min-height: 100vh;
+            overflow: auto; /* Permite a rolagem quando o conteúdo for maior que a tela */
+        }
+
+        /* Animações */
+        @keyframes fadeInScaleUp {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(168, 85, 247, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(168, 85, 247, 0.8); }
+        }
+
+        /* Estilo do Cabeçalho */
+        .header {
+            text-align: center;
+            margin-bottom: 50px; /* Espaço entre o título e o mapa */
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #a855f7; /* Cor roxa principal */
+            text-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+            margin: 0;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            color: #06b6d4; /* Cor ciano secundária */
+            margin-top: 10px;
+        }
+
+        /* Estrutura da Árvore */
+        .tree {
+            display: flex;
+            gap: 20px;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .tree ul {
+            padding-top: 20px; 
+            position: relative;
+            transition: all 0.5s;
+            display: flex;
+            justify-content: center;
+            gap: 20px; /* Espaço entre os ramos */
+        }
+
+        .tree li {
+            text-align: center;
+            list-style-type: none;
+            position: relative;
+            padding: 20px 5px 0 5px;
+            transition: all 0.5s;
+        }
+
+        /* Linhas Conectoras (Mágica do CSS) */
+        .tree li::before, .tree li::after {
+            content: '';
+            position: absolute; 
+            top: 0; 
+            right: 50%;
+            border-top: 2px solid #a855f7; /* Roxo Neon */
+            width: 50%; 
+            height: 20px;
+        }
+
+        .tree li::after {
+            right: auto; 
+            left: 50%;
+            border-left: 2px solid #a855f7;
+        }
+
+        /* Remove linhas dos extremos */
+        .tree li:only-child::after, .tree li:only-child::before {
+            display: none;
+        }
+        .tree li:only-child { padding-top: 0; }
+        .tree li:first-child::before, .tree li:last-child::after {
+            border: 0 none;
+        }
+        .tree li:last-child::before {
+            border-right: 2px solid #a855f7;
+            border-radius: 0 5px 0 0;
+        }
+        .tree li:first-child::after {
+            border-radius: 5px 0 0 0;
+        }
+
+        /* Linha vertical para baixo */
+        .tree ul ul::before {
+            content: '';
+            position: absolute; 
+            top: 0; 
+            left: 50%;
+            border-left: 2px solid #a855f7;
+            width: 0; 
+            height: 20px;
+        }
+
+        /* Caixinhas (Nós) */
+        .node {
+            background: #1e1e2e;
+            border: 1px solid #a855f7;
+            padding: 10px 15px;
+            border-radius: 8px;
+            display: inline-block;
+            font-size: 14px; /* Tamanho base da fonte */
+            font-weight: 700; /* Deixa a fonte mais grossa (bold) */
+            text-decoration: none;
+            color: #fff;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.3), inset 0 0 5px rgba(27, 27, 40, 0.5);
+            min-width: 100px;
+            animation: fadeInScaleUp 0.6s ease-out forwards;
+            opacity: 0; /* Começa invisível para a animação */
+        }
+
+        /* Efeitos Hover */
+        .node:hover {
+            background: #a855f7;
+            color: #000;
+            box-shadow: 0 0 25px rgba(168, 85, 247, 0.7);
+            transform: scale(1.05);
+            cursor: pointer;
+            text-shadow: none;
+        }
+
+        /* CORES POR NÍVEL */
+        /* Nível 1 (Raiz) */
+        .root .node {
+            background: #a855f7; /* Roxo */
+            color: #fff; /* Alterado para branco */
+            font-size: 18px;
+            text-transform: uppercase;
+            font-weight: 800;
+            animation: fadeInScaleUp 0.6s ease-out forwards, pulseGlow 3s infinite;
+        }
+
+        /* Nível 2 (Categorias) */
+        .level-2 > .node {
+            border-color: #06b6d4; /* Ciano */
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.4);
+        }
+        .level-2 > .node:hover {
+            background: #06b6d4;
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.7);
+            color: #000;
+        }
+        
+        /* Ajuste das linhas do nível 2 */
+        .tree li .level-ul-2::before { border-left-color: #06b6d4; }
+        .tree li .level-li-2::before, .tree li .level-li-2::after { border-top-color: #06b6d4; }
+        .tree li .level-li-2::after { border-left-color: #06b6d4; }
+
+        /* Nível 3 (Itens) */
+        .level-3 .node {
+            border-color: #22c55e; /* Verde Matrix */
+            font-size: 12px;
+            padding: 8px 10px;
+            background: #131f17;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.4);
+        }
+        .level-3 .node:hover {
+            background: #22c55e;
+            color: #000;
+            box-shadow: 0 0 25px rgba(34, 197, 94, 0.7);
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Mapa mental da materia modelagem de banco de dados</h1>
+    <p>vinicius da silva pontual | RA: 3023100568</p>
+</div>
+
+<div class="tree">
+    <ul>
+        <li class="root">
+            <a href="#" class="node">MODELAGEM<br>DE BANCO DE DADOS</a>
+            
+            <ul>
+                <li class="level-li-2">
+                    <a href="#" class="node level-2">Modelos &<br>Conceitos</a>
+                    <ul class="level-ul-2">
+                        <li class="level-3"><a href="#" class="node">Hierárquico & Rede</a></li>
+                        <li class="level-3"><a href="#" class="node">Relacional (SQL)</a></li>
+                        <li class="level-3"><a href="#" class="node">Orientado a Objetos</a></li>
+                        <li class="level-3"><a href="#" class="node">NoSQL & Grafos</a></li>
+                        <li class="level-3"><a href="#" class="node">Etapas do Projeto</a></li>
+                    </ul>
+                </li>
+
+                <li class="level-li-2">
+                    <a href="#" class="node level-2">Modelagem<br>Conceitual</a>
+                    <ul class="level-ul-2">
+                        <li class="level-3"><a href="#" class="node">Entidades & Atributos</a></li>
+                        <li class="level-3"><a href="#" class="node">Relacionamentos</a></li>
+                        <li class="level-3"><a href="#" class="node">Cardinalidade</a></li>
+                        <li class="level-3"><a href="#" class="node">Generalização</a></li>
+                    </ul>
+                </li>
+
+                <li class="level-li-2">
+                    <a href="#" class="node level-2">Regras &<br>Normalização</a>
+                    <ul class="level-ul-2">
+                        <li class="level-3"><a href="#" class="node">Chave Unique</a></li>
+                        <li class="level-3"><a href="#" class="node">Dependência Funcional</a></li>
+                        <li class="level-3"><a href="#" class="node">1ª Forma Normal</a></li>
+                        <li class="level-3"><a href="#" class="node">2ª Forma Normal</a></li>
+                        <li class="level-3"><a href="#" class="node">3ª Forma Normal</a></li>
+                    </ul>
+                </li>
+
+                <li class="level-li-2">
+                    <a href="#" class="node level-2">Infraestrutura<br>& Nuvem</a>
+                    <ul class="level-ul-2">
+                        <li class="level-3"><a href="#" class="node">WSL (Linux)</a></li>
+                        <li class="level-3"><a href="#" class="node">Cloud Computing</a></li>
+                        <li class="level-3"><a href="#" class="node">AWS Services</a></li>
+                        <li class="level-3"><a href="#" class="node">AWS Console</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+    </ul>
+</div>
+
+</body>
+</html>
